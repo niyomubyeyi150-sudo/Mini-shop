@@ -79,7 +79,7 @@ export default function App() {
 
         <footer className="mt-8 border-t border-[#E8DED7] py-5">
           <p className="text-center text-[10px] text-slate-400">
-            © {new Date().getFullYear()} Mivora Market. All rights reserved.
+            © {new Date().getFullYear()} Mira Market. All rights reserved.
           </p>
         </footer>
       </div>

@@ -35,7 +35,7 @@ function Topbar({ search, onSearchChange }) {
 
         <div className="flex items-center gap-2">
           <div className="hidden text-right sm:block">
-            <p className="text-xs font-semibold text-slate-800">Mivora Admin</p>
+            <p className="text-xs font-semibold text-slate-800">Mira Admin</p>
             <p className="text-[9px] uppercase tracking-wider text-slate-500">
               Store manager
             </p>

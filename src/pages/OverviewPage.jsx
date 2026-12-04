@@ -62,6 +62,7 @@ export default function OverviewPage() {
     );
 
     const categoryMap = {};
+
     const stockMap = {
       "High stock": 0,
       "Medium stock": 0,
@@ -184,16 +185,29 @@ export default function OverviewPage() {
   ];
 
   const chartCard =
-    "min-w-0 rounded-2xl border border-[#EEE8E3] bg-white p-4 shadow-sm sm:p-5";
+    "min-w-0 overflow-hidden rounded-2xl border border-[#EEE8E3] bg-white p-3 shadow-sm sm:p-5";
 
   const categoryChartData = statistics.categoryCounts.slice(0, 6);
 
+  const chartTick = {
+    fontSize: 10,
+    fill: "#57534E",
+  };
+
+  const legendStyle = {
+    fontSize: "11px",
+    lineHeight: "22px",
+    width: "100%",
+    paddingTop: "10px",
+  };
+
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="min-w-0 space-y-6 sm:space-y-8">
+
       {/* Header */}
       <section>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A83D1D]">
-          Mivora Market
+          Mira Market
         </p>
 
         <h1 className="mt-2 text-2xl font-bold text-slate-800 sm:text-3xl">
@@ -233,7 +247,7 @@ export default function OverviewPage() {
         ))}
       </section>
 
-      {/* Popular categories bar chart */}
+      {/* Popular categories */}
       <section className={chartCard}>
         <div className="mb-5">
           <h2 className="text-sm font-bold text-slate-800 sm:text-base">
@@ -244,7 +258,12 @@ export default function OverviewPage() {
           </p>
         </div>
 
-        <div className="h-[280px] w-full">
+        <div
+          className="w-full min-w-0"
+          style={{
+            height: Math.max(280, categoryChartData.length * 44),
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={categoryChartData}
@@ -256,14 +275,23 @@ export default function OverviewPage() {
                 horizontal={false}
                 stroke="#EEE8E3"
               />
-              <XAxis type="number" tick={{ fontSize: 11 }} />
+
+              <XAxis
+                type="number"
+                allowDecimals={false}
+                tick={chartTick}
+              />
+
               <YAxis
                 type="category"
                 dataKey="name"
-                width={105}
-                tick={{ fontSize: 10 }}
+                width={120}
+                tick={chartTick}
+                interval={0}
               />
+
               <Tooltip />
+
               <Bar
                 dataKey="count"
                 name="Products"
@@ -276,17 +304,20 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      {/* Category distribution and inventory charts */}
-      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+      {/* Category distribution and inventory */}
+      <section className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2">
+
+        {/* Category distribution */}
         <article className={chartCard}>
           <h2 className="text-sm font-bold text-slate-800">
             Category Distribution
           </h2>
+
           <p className="mt-1 text-xs text-slate-400">
             Share of products in each category
           </p>
 
-          <div className="mt-4 h-[260px] w-full">
+          <div className="mt-4 h-[300px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -294,9 +325,9 @@ export default function OverviewPage() {
                   dataKey="count"
                   nameKey="name"
                   cx="50%"
-                  cy="48%"
-                  innerRadius={55}
-                  outerRadius={90}
+                  cy="42%"
+                  innerRadius={48}
+                  outerRadius={72}
                   paddingAngle={3}
                 >
                   {categoryChartData.map((item, index) => (
@@ -306,48 +337,65 @@ export default function OverviewPage() {
                     />
                   ))}
                 </Pie>
+
                 <Tooltip />
+
                 <Legend
                   verticalAlign="bottom"
+                  align="center"
                   iconType="circle"
-                  wrapperStyle={{ fontSize: "10px" }}
+                  wrapperStyle={legendStyle}
                 />
               </PieChart>
             </ResponsiveContainer>
           </div>
         </article>
 
+        {/* Inventory statistics */}
         <article className={chartCard}>
           <h2 className="text-sm font-bold text-slate-800">
             Inventory Statistics
           </h2>
+
           <p className="mt-1 text-xs text-slate-400">
             Products grouped by stock availability
           </p>
 
-          <div className="mt-4 h-[260px] w-full">
+          <div className="mt-4 h-[260px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={statistics.stockLevels}
-                margin={{ top: 10, right: 5, left: -20, bottom: 5 }}
+                layout="vertical"
+                margin={{ top: 5, right: 15, left: 5, bottom: 5 }}
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  vertical={false}
+                  horizontal={false}
                   stroke="#EEE8E3"
                 />
+
                 <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={chartTick}
+                />
+
+                <YAxis
+                  type="category"
                   dataKey="name"
-                  tick={{ fontSize: 9 }}
+                  width={105}
+                  tick={chartTick}
                   interval={0}
                 />
-                <YAxis tick={{ fontSize: 10 }} />
+
                 <Tooltip />
+
                 <Bar
                   dataKey="count"
                   name="Products"
                   fill="#C66A49"
-                  radius={[6, 6, 0, 0]}
+                  radius={[0, 6, 6, 0]}
+                  barSize={20}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -360,29 +408,46 @@ export default function OverviewPage() {
         <h2 className="text-sm font-bold text-slate-800">
           Product Rating Statistics
         </h2>
+
         <p className="mt-1 text-xs text-slate-400">
           Number of products in each rating range
         </p>
 
-        <div className="mt-4 h-[260px] w-full">
+        <div className="mt-4 h-[260px] w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={statistics.ratingLevels}
-              margin={{ top: 10, right: 10, left: -15, bottom: 5 }}
+              layout="vertical"
+              margin={{ top: 5, right: 15, left: 5, bottom: 5 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
-                vertical={false}
+                horizontal={false}
                 stroke="#EEE8E3"
               />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 10 }} />
+
+              <XAxis
+                type="number"
+                allowDecimals={false}
+                tick={chartTick}
+              />
+
+              <YAxis
+                type="category"
+                dataKey="name"
+                width={105}
+                tick={chartTick}
+                interval={0}
+              />
+
               <Tooltip />
+
               <Bar
                 dataKey="count"
                 name="Products"
                 fill="#A83D1D"
-                radius={[6, 6, 0, 0]}
+                radius={[0, 6, 6, 0]}
+                barSize={20}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -395,6 +460,7 @@ export default function OverviewPage() {
           <h2 className="text-sm font-bold text-slate-800">
             Top-rated Products
           </h2>
+
           <p className="mt-1 text-xs text-slate-400">
             Products with the highest ratings
           </p>
@@ -427,6 +493,7 @@ export default function OverviewPage() {
                 <span className="text-sm font-bold text-[#A83D1D]">
                   ${Number(product.price).toFixed(2)}
                 </span>
+
                 <span className="text-xs text-slate-500">
                   ★ {Number(product.rating || 0).toFixed(1)}
                 </span>
