@@ -12,8 +12,6 @@ import {
   Pie,
   Cell,
   Legend,
-  LineChart,
-  Line,
 } from "recharts";
 
 import { useProducts } from "../hooks/useProducts";
@@ -27,8 +25,22 @@ const COLORS = [
   "#8C5947",
 ];
 
-const money = (value) =>
-  `$${Number(value || 0).toFixed(2)}`;
+const money = (value) => `$${Number(value || 0).toFixed(2)}`;
+
+const chartCard =
+  "min-w-0 overflow-hidden rounded-2xl border border-[#EEE8E3] bg-white p-3 shadow-sm sm:p-5";
+
+const chartTick = {
+  fontSize: 10,
+  fill: "#57534E",
+};
+
+const legendStyle = {
+  fontSize: "11px",
+  lineHeight: "22px",
+  width: "100%",
+  paddingTop: "10px",
+};
 
 export default function AnalyticsPage() {
   const { status, data, error } = useProducts({
@@ -48,16 +60,12 @@ export default function AnalyticsPage() {
         categories[category] = {
           category,
           products: 0,
-          stock: 0,
           totalPrice: 0,
-          ratings: [],
         };
       }
 
       categories[category].products += 1;
-      categories[category].stock += product.stock || 0;
-      categories[category].totalPrice += product.price || 0;
-      categories[category].ratings.push(product.rating || 0);
+      categories[category].totalPrice += Number(product.price || 0);
     });
 
     const categoryData = Object.values(categories).map((item) => ({
@@ -76,13 +84,13 @@ export default function AnalyticsPage() {
       {
         name: "Medium stock",
         value: products.filter(
-          (p) => p.stock >= 20 && p.stock < 100,
+          (p) => p.stock >= 20 && p.stock < 100
         ).length,
       },
       {
         name: "Low stock",
         value: products.filter(
-          (p) => p.stock > 0 && p.stock < 20,
+          (p) => p.stock > 0 && p.stock < 20
         ).length,
       },
       {
@@ -92,36 +100,55 @@ export default function AnalyticsPage() {
     ];
 
     const ratingData = [
-      { name: "Below 2", value: products.filter((p) => p.rating < 2).length },
-      { name: "2–3", value: products.filter((p) => p.rating >= 2 && p.rating < 3).length },
-      { name: "3–4", value: products.filter((p) => p.rating >= 3 && p.rating < 4).length },
-      { name: "4–5", value: products.filter((p) => p.rating >= 4).length },
+      {
+        name: "Below 2",
+        value: products.filter((p) => p.rating < 2).length,
+      },
+      {
+        name: "2–3",
+        value: products.filter(
+          (p) => p.rating >= 2 && p.rating < 3
+        ).length,
+      },
+      {
+        name: "3–4",
+        value: products.filter(
+          (p) => p.rating >= 3 && p.rating < 4
+        ).length,
+      },
+      {
+        name: "4–5",
+        value: products.filter((p) => p.rating >= 4).length,
+      },
     ];
-
-    const topProducts = [...products]
-      .sort((a, b) => b.rating - a.rating)
-      .slice(0, 5);
 
     return {
       categoryData,
       stockData,
       ratingData,
-      topProducts,
+
+      topProducts: [...products]
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 5),
+
       totalStock: products.reduce(
         (total, product) => total + (product.stock || 0),
-        0,
+        0
       ),
+
       averagePrice:
         products.length > 0
-          ? products.reduce((total, p) => total + p.price, 0) /
-            products.length
+          ? products.reduce(
+              (total, p) => total + Number(p.price || 0),
+              0
+            ) / products.length
           : 0,
     };
   }, [products]);
 
   if (status === "loading") {
     return (
-      <div className="rounded-2xl bg-white p-10 text-center text-[#77716D]">
+      <div className="rounded-2xl bg-white p-10 text-center text-sm text-[#77716D]">
         Loading analytics...
       </div>
     );
@@ -129,37 +156,40 @@ export default function AnalyticsPage() {
 
   if (status === "error") {
     return (
-      <div className="rounded-2xl bg-white p-10 text-center text-red-600">
+      <div className="rounded-2xl bg-white p-10 text-center text-sm text-red-600">
         {error?.message || "Unable to load analytics."}
       </div>
     );
   }
 
+  const categoryChartData = [...analytics.categoryData]
+    .sort((a, b) => b.products - a.products)
+    .slice(0, 8);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-sm font-medium text-[#A83D1D]">
+    <div className="w-full min-w-0 space-y-5 sm:space-y-7">
+
+      {/* Header */}
+      <section className="min-w-0">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A83D1D]">
           Store performance
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-[#292522]">
+
+        <h1 className="mt-2 text-2xl font-bold text-[#292522] sm:text-3xl">
           Analytics
         </h1>
-        <p className="mt-1 text-sm text-[#817A75]">
-          Detailed insights into your product catalog and inventory.
+
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#817A75]">
+          Explore product distribution, inventory levels and
+          product ratings across your catalog.
         </p>
-      </div>
+      </section>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <section className="grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
         {[
-          {
-            label: "Total products",
-            value: products.length,
-          },
-          {
-            label: "Total categories",
-            value: analytics.categoryData.length,
-          },
+          { label: "Total products", value: products.length },
+          { label: "Categories", value: analytics.categoryData.length },
           {
             label: "Total inventory",
             value: analytics.totalStock.toLocaleString(),
@@ -169,64 +199,94 @@ export default function AnalyticsPage() {
             value: money(analytics.averagePrice),
           },
         ].map((item) => (
-          <div
+          <article
             key={item.label}
-            className="rounded-2xl border border-[#EEE8E3] bg-white p-4 sm:p-5"
+            className="min-w-0 rounded-2xl border border-[#EEE8E3] bg-white p-3 shadow-sm sm:p-5"
           >
-            <p className="text-xs text-[#817A75]">{item.label}</p>
-            <p className="mt-2 text-xl font-bold text-[#292522] sm:text-2xl">
+            <p className="text-xs leading-5 text-[#817A75]">
+              {item.label}
+            </p>
+
+            <p className="mt-2 break-words text-xl font-bold text-[#292522] sm:text-2xl">
               {item.value}
             </p>
-          </div>
+          </article>
         ))}
-      </div>
+      </section>
 
-      {/* Category and inventory charts */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[#EEE8E3] bg-white p-4 sm:p-5">
-          <h2 className="font-semibold text-[#292522]">
+      {/* Category and stock charts */}
+      <section className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 sm:gap-5">
+
+        {/* Products by category */}
+        <article className={chartCard}>
+          <h2 className="text-sm font-bold text-[#292522] sm:text-base">
             Products by category
           </h2>
+
           <p className="mt-1 text-xs text-[#817A75]">
-            Number of products in each category
+            Top eight categories by product count
           </p>
 
-          <div className="mt-5 h-[300px]">
+          <div
+            className="mt-5 w-full min-w-0"
+            style={{
+              height: Math.max(280, categoryChartData.length * 44),
+            }}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={analytics.categoryData}
-                margin={{ left: 0, right: 10, bottom: 45 }}
+                data={categoryChartData}
+                layout="vertical"
+                margin={{ top: 5, right: 15, left: 5, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="category"
-                  angle={-30}
-                  textAnchor="end"
-                  interval={0}
-                  tick={{ fontSize: 10 }}
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  horizontal={false}
+                  stroke="#EEE8E3"
                 />
-                <YAxis allowDecimals={false} />
+
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={chartTick}
+                />
+
+                <YAxis
+                  type="category"
+                  dataKey="category"
+                  width={120}
+                  tick={chartTick}
+                  interval={0}
+                  tickFormatter={(value) =>
+                    value.replaceAll("-", " ")
+                  }
+                />
+
                 <Tooltip />
+
                 <Bar
                   dataKey="products"
                   name="Products"
                   fill="#A83D1D"
-                  radius={[5, 5, 0, 0]}
+                  radius={[0, 5, 5, 0]}
+                  barSize={19}
                 />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </section>
+        </article>
 
-        <section className="rounded-2xl border border-[#EEE8E3] bg-white p-4 sm:p-5">
-          <h2 className="font-semibold text-[#292522]">
+        {/* Inventory distribution */}
+        <article className={chartCard}>
+          <h2 className="text-sm font-bold text-[#292522] sm:text-base">
             Inventory distribution
           </h2>
+
           <p className="mt-1 text-xs text-[#817A75]">
             Products grouped by available stock
           </p>
 
-          <div className="mt-5 h-[300px]">
+          <div className="mt-4 h-[300px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -234,125 +294,189 @@ export default function AnalyticsPage() {
                   dataKey="value"
                   nameKey="name"
                   cx="50%"
-                  cy="45%"
-                  innerRadius={65}
-                  outerRadius={100}
+                  cy="42%"
+                  innerRadius={48}
+                  outerRadius={72}
                   paddingAngle={3}
                 >
                   {analytics.stockData.map((entry, index) => (
                     <Cell
                       key={entry.name}
-                      fill={COLORS[index % COLORS.length]}
+                      fill={COLORS[index]}
                     />
                   ))}
                 </Pie>
+
                 <Tooltip />
-                <Legend />
+
+                <Legend
+                  verticalAlign="bottom"
+                  align="center"
+                  iconType="circle"
+                  wrapperStyle={legendStyle}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </section>
-      </div>
+        </article>
+      </section>
 
-      {/* Ratings and prices */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[#EEE8E3] bg-white p-4 sm:p-5">
-          <h2 className="font-semibold text-[#292522]">
+      {/* Rating and price charts */}
+      <section className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 sm:gap-5">
+
+        {/* Product rating distribution */}
+        <article className={chartCard}>
+          <h2 className="text-sm font-bold text-[#292522] sm:text-base">
             Product rating distribution
           </h2>
+
           <p className="mt-1 text-xs text-[#817A75]">
             Number of products in each rating range
           </p>
 
-          <div className="mt-5 h-[280px]">
+          <div className="mt-5 h-[260px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={analytics.ratingData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
+              <BarChart
+                data={analytics.ratingData}
+                layout="vertical"
+                margin={{ top: 5, right: 15, left: 5, bottom: 5 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  horizontal={false}
+                  stroke="#EEE8E3"
+                />
+
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={chartTick}
+                />
+
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={85}
+                  tick={chartTick}
+                  interval={0}
+                />
+
                 <Tooltip />
+
                 <Bar
                   dataKey="value"
                   name="Products"
                   fill="#C66A49"
-                  radius={[5, 5, 0, 0]}
+                  radius={[0, 5, 5, 0]}
+                  barSize={20}
                 />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </section>
+        </article>
 
-        <section className="rounded-2xl border border-[#EEE8E3] bg-white p-4 sm:p-5">
-          <h2 className="font-semibold text-[#292522]">
+        {/* Average price by category */}
+        <article className={chartCard}>
+          <h2 className="text-sm font-bold text-[#292522] sm:text-base">
             Average price by category
           </h2>
+
           <p className="mt-1 text-xs text-[#817A75]">
-            Average listed product price in each category
+            Average listed price in each category
           </p>
 
-          <div className="mt-5 h-[280px]">
+          <div
+            className="mt-5 w-full min-w-0"
+            style={{
+              height: Math.max(280, categoryChartData.length * 44),
+            }}
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={analytics.categoryData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="category"
-                  tick={{ fontSize: 10 }}
-                  angle={-25}
-                  textAnchor="end"
-                  interval={0}
+              <BarChart
+                data={categoryChartData}
+                layout="vertical"
+                margin={{ top: 5, right: 20, left: 5, bottom: 5 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  horizontal={false}
+                  stroke="#EEE8E3"
                 />
-                <YAxis />
-                <Tooltip formatter={(value) => money(value)} />
-                <Line
-                  type="monotone"
+
+                <XAxis
+                  type="number"
+                  tick={chartTick}
+                />
+
+                <YAxis
+                  type="category"
+                  dataKey="category"
+                  width={120}
+                  tick={chartTick}
+                  interval={0}
+                  tickFormatter={(value) =>
+                    value.replaceAll("-", " ")
+                  }
+                />
+
+                <Tooltip
+                  formatter={(value) => money(value)}
+                />
+
+                <Bar
                   dataKey="averagePrice"
                   name="Average price"
-                  stroke="#A83D1D"
-                  strokeWidth={3}
-                  dot={{ r: 4 }}
+                  fill="#A83D1D"
+                  radius={[0, 5, 5, 0]}
+                  barSize={19}
                 />
-              </LineChart>
+              </BarChart>
             </ResponsiveContainer>
           </div>
-        </section>
-      </div>
+        </article>
+      </section>
 
       {/* Top-rated products */}
-      <section className="rounded-2xl border border-[#EEE8E3] bg-white p-4 sm:p-5">
-        <h2 className="font-semibold text-[#292522]">
+      <section className={chartCard}>
+        <h2 className="text-sm font-bold text-[#292522] sm:text-base">
           Top-rated products
         </h2>
+
         <p className="mt-1 text-xs text-[#817A75]">
-          Products with the highest customer ratings in the sample catalog
+          Highest-rated products in the sample catalog
         </p>
 
         <div className="mt-4 divide-y divide-[#F1EFEC]">
           {analytics.topProducts.map((product) => (
             <div
               key={product.id}
-              className="flex items-center justify-between gap-3 py-3"
+              className="flex min-w-0 items-center justify-between gap-3 py-3"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <img
                   src={product.thumbnail}
                   alt={product.title}
-                  className="h-11 w-11 rounded-xl bg-[#F5F2EF] object-contain"
+                  loading="lazy"
+                  className="h-10 w-10 shrink-0 rounded-xl bg-[#F5F2EF] object-contain sm:h-12 sm:w-12"
                 />
+
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-[#292522]">
+                  <p className="truncate text-xs font-semibold text-[#292522] sm:text-sm">
                     {product.title}
                   </p>
-                  <p className="text-xs text-[#817A75]">
+
+                  <p className="mt-1 truncate text-[10px] text-[#817A75] sm:text-xs">
                     {product.category}
                   </p>
                 </div>
               </div>
 
               <div className="shrink-0 text-right">
-                <p className="text-sm font-semibold text-[#A83D1D]">
+                <p className="text-xs font-semibold text-[#A83D1D] sm:text-sm">
                   ★ {Number(product.rating || 0).toFixed(1)}
                 </p>
-                <p className="text-xs text-[#817A75]">
+
+                <p className="mt-1 text-[10px] text-[#817A75] sm:text-xs">
                   {money(product.price)}
                 </p>
               </div>
@@ -361,7 +485,7 @@ export default function AnalyticsPage() {
         </div>
       </section>
 
-      <p className="text-xs text-[#817A75]">
+      <p className="text-xs leading-5 text-[#817A75]">
         These statistics describe the DummyJSON sample product catalog.
         They are not actual store sales, revenue, or customer activity.
       </p>
