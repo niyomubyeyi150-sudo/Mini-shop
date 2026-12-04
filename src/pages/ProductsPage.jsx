@@ -204,7 +204,7 @@ export default function ProductsPage({ search = "" }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A83D1D]">
-            Mivora Market
+            Mira Market
           </p>
 
           <h1 className="mt-2 text-2xl font-bold text-slate-800">

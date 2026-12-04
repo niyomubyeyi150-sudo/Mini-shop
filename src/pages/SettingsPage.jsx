@@ -58,7 +58,7 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <section>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A83D1D]">
-          Mivora Market
+          Mira Market
         </p>
 
         <h1 className="mt-2 text-2xl font-bold text-slate-800 sm:text-3xl">
