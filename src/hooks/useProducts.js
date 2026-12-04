@@ -1,53 +1,88 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 
-import { fetchProducts, fetchProductsByCategory } from "../api/products";
+import {
+  fetchProducts,
+  fetchProductsByCategory,
+  fetchCategories,
+} from "../api/products";
 
-export function useProducts({ category = "", limit = 12, skip = 0 } = {}) {
+export function useProducts({
+  category = "",
+  limit = 12,
+  skip = 0,
+} = {}) {
+  const categoriesRef = useRef(null);
+
   const [state, setState] = useState({
     status: "loading",
     data: null,
     error: null,
+    categories: [],
   });
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadProducts() {
-      setState({
+      setState((current) => ({
+        ...current,
         status: "loading",
-        data: null,
         error: null,
-      });
+      }));
 
       try {
-        const result = category
-          ? await fetchProductsByCategory(category, {
+        const productRequest = category
+          ? fetchProductsByCategory(category, {
               limit,
               skip,
               signal: controller.signal,
             })
-          : await fetchProducts({
+          : fetchProducts({
               limit,
               skip,
               signal: controller.signal,
             });
 
+        let result;
+        let categories = categoriesRef.current;
+
+        if (categories === null) {
+          const [productsResult, categoriesResult] =
+            await Promise.all([
+              productRequest,
+              fetchCategories({
+                signal: controller.signal,
+              }),
+            ]);
+
+          result = productsResult;
+          categories = categoriesResult;
+          categoriesRef.current = categoriesResult;
+        } else {
+          result = await productRequest;
+        }
+
         setState({
           status: "success",
           data: result,
           error: null,
+          categories,
         });
       } catch (error) {
-        if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
+        if (
+          axios.isCancel(error) ||
+          error.code === "ERR_CANCELED"
+        ) {
           return;
         }
 
-        setState({
+        setState((current) => ({
+          ...current,
           status: "error",
-          data: null,
           error,
-        });
+        }));
       }
     }
 
